@@ -3,7 +3,7 @@
 职责: 握手协商 -> 密钥交换 -> 认证(慢哈希校验) -> 失败限速/拉黑/日志
       -> 主机指纹 -> 会话管理 -> 断线保存与重连恢复.
 
-演示用途: 本地 TCP; 生产环境需叠加 TLS 等安全通道。
+演示用途: 本地自签证书 TLS; 生产环境需使用受信任 CA 证书并校验主机名与证书链。
 """
 
 from __future__ import annotations
@@ -51,7 +51,10 @@ class RalpServer:
     DATA_DIR = DATA_DIR
     USERS_FILE = os.path.join(DATA_DIR, "users.json")
 
-    def __init__(self) -> None:
+    def __init__(self, host: str = HOST, port: int = PORT) -> None:
+        self.host = host
+        self.port = port
+        self.bind_port = 0
         self.logger = FileLogger("server.log")
         # 用户: 用户名 -> bcrypt 慢哈希摘要
         self.users: dict[str, str] = {}
@@ -318,7 +321,17 @@ class RalpServer:
                     send(FINGERPRINT, {"fingerprint": self.host_fingerprint})
 
                 elif msg.type == SESSION_START:
-                    state["mode"] = msg.payload.get("mode", "terminal")
+                    mode = msg.payload.get("mode", "terminal")
+                    if not protocol.valid_mode(mode):
+                        self.log("bad_mode", source, msg.payload.get("username", ""), session_id,
+                                 f"unsupported mode={mode}")
+                        send(SESSION_START, {
+                            "session_id": session_id,
+                            "mode": mode,
+                            "status": "unsupported_mode",
+                        })
+                        break
+                    state["mode"] = mode
                     self.save_session(session_id, state, "active")
                     self.log("session_start", source, msg.payload.get("username", ""), session_id,
                              f"mode={state['mode']}")
@@ -364,11 +377,13 @@ class RalpServer:
             tlsutil.ensure_certificates()
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
             srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            srv.bind((HOST, PORT))
+            srv.bind((self.host, self.port))
+            self.bind_port = srv.getsockname()[1]
             srv.listen(128)
             tls_state = "on" if tlsutil.USE_TLS else "off"
             self.logger.log(
-                f"RALP server listening on {HOST}:{PORT} (TLS={tls_state}, thread-per-connection)"
+                f"RALP server listening on {self.host}:{self.bind_port} "
+                f"(TLS={tls_state}, thread-per-connection)"
             )
             while True:
                 raw, addr = srv.accept()
