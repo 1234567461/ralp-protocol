@@ -15,7 +15,7 @@ import threading
 import time
 from collections import defaultdict, deque
 
-from . import crypto, protocol
+from . import crypto, protocol, tlsutil
 from .applog import FileLogger
 from .protocol import (
     AUTH,
@@ -225,6 +225,11 @@ class RalpServer:
         source = f"{addr[0]}:{addr[1]}"
         conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         reader = protocol.FrameReader()
+        cipher_info = getattr(conn, "cipher", lambda: None)()
+        if cipher_info:
+            self.logger.log(
+                f"[tls] cipher={cipher_info[0]} version={cipher_info[1]}"
+            )
         self.logger.log(f"[connect] new connection from {source}")
         seq = 0
         client_nonce = b""
@@ -355,13 +360,24 @@ class RalpServer:
         self._save_users()
 
     def serve(self) -> None:
+        if tlsutil.USE_TLS:
+            tlsutil.ensure_certificates()
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
             srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             srv.bind((HOST, PORT))
             srv.listen(128)
-            self.logger.log(f"RALP server listening on {HOST}:{PORT} (thread-per-connection)")
+            tls_state = "on" if tlsutil.USE_TLS else "off"
+            self.logger.log(
+                f"RALP server listening on {HOST}:{PORT} (TLS={tls_state}, thread-per-connection)"
+            )
             while True:
-                conn, addr = srv.accept()
+                raw, addr = srv.accept()
+                try:
+                    conn = tlsutil.wrap_server(raw) if tlsutil.USE_TLS else raw
+                except OSError as exc:
+                    self.logger.log(f"[tls] handshake failed from {addr[0]}:{addr[1]}: {exc}")
+                    raw.close()
+                    continue
                 threading.Thread(
                     target=self.handle, args=(conn, addr), daemon=True
                 ).start()
