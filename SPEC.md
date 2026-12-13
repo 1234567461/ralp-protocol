@@ -218,6 +218,7 @@ JSON 通用字段：
 ```
 ralp/
 ├── SPEC.md            # 本规格
+├── README.md          # 运行说明
 ├── bin/
 │   └── ralp-admin     # 管理命令包装脚本
 ├── web/
@@ -231,6 +232,5 @@ ralp/
     ├── client.py       # 客户端原型
     ├── applog.py       # 控制台 + 文件双写日志
     ├── admin.py       # 用户与密码管理命令
-    ├── bench.py        # 并发吞吐与延迟基准
-    └── README.md       # 运行说明
+    └── bench.py        # 并发吞吐与延迟基准
 ```
