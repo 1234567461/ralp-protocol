@@ -33,6 +33,14 @@ STAGE_FINGERPRINT = "FINGERPRINT"
 STAGE_SESSION = "SESSION"
 STAGE_RECONNECT = "RECONNECT"
 
+# 会话形态: 命令行终端 / 图形桌面占位
+SESSION_MODES = ("terminal", "desktop")
+
+
+def valid_mode(mode: str) -> bool:
+    """判断会话模式是否受支持。"""
+    return mode in SESSION_MODES
+
 
 @dataclass
 class Message:

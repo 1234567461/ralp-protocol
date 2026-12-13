@@ -28,10 +28,21 @@ PORT = 51820
 
 
 class RalpClient:
-    def __init__(self, username: str, password: str, trusted_fingerprint: str | None = None) -> None:
+    def __init__(
+        self,
+        username: str,
+        password: str,
+        trusted_fingerprint: str | None = None,
+        host: str = HOST,
+        port: int = PORT,
+        mode: str = "terminal",
+    ) -> None:
         self.username = username
         self.password = password
         self.trusted_fingerprint = trusted_fingerprint
+        self.host = host
+        self.port = port
+        self.mode = mode
         self.logger = FileLogger("client.log")
         self.reader = protocol.FrameReader()
         self.sock: socket.socket | None = None
@@ -51,10 +62,10 @@ class RalpClient:
             self.logger.log(f"[recv] {msg.type} sid={self.session_id}")
         return msg
 
-    def connect(self) -> None:
+    def connect(self) -> bool:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.logger.log(f"[connect] {HOST}:{PORT} user={self.username}")
-        self.sock.connect((HOST, PORT))
+        self.logger.log(f"[connect] {self.host}:{self.port} user={self.username}")
+        self.sock.connect((self.host, self.port))
 
         if tlsutil.USE_TLS:
             self.sock = tlsutil.wrap_client(self.sock)
@@ -96,6 +107,8 @@ class RalpClient:
 
         if auth.type == AUTH_FAIL:
             self.logger.log(f"auth failed: {auth.payload['reason']}, left={auth.payload['attempts_left']}")
+            self.sock.close()
+            self.sock = None
             return False
         self.logger.log("auth OK, welcome")
 
@@ -113,7 +126,7 @@ class RalpClient:
         self.trusted_fingerprint = fingerprint
 
         # 5. 进入会话
-        self._send(SESSION_START, {"mode": "terminal", "username": self.username})
+        self._send(SESSION_START, {"mode": self.mode, "username": self.username})
         session = self._recv()
         self.logger.log(f"session ready: mode={session.payload['mode']}")
         return True
@@ -141,7 +154,10 @@ if __name__ == "__main__":
 
     user = sys.argv[1] if len(sys.argv) > 1 else "root"
     pwd = sys.argv[2] if len(sys.argv) > 2 else "1ASGE32WW"
-    client = RalpClient(user, pwd)
+    mode = sys.argv[3] if len(sys.argv) > 3 else "terminal"
+    client = RalpClient(user, pwd, mode=mode)
     ok = client.connect()
     if ok:
         client.close("demo finished")
+    else:
+        sys.exit(1)
