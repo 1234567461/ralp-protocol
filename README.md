@@ -170,18 +170,18 @@ RALP_ADMIN_PASSWORD=<admin-password> ./bin/ralp-admin passwd root NewPass123
 
 ## 下载网页
 
-`web/` 目录提供一个静态下载页，访客打开即可下载源码打包：
+`web/` 目录提供一个静态下载页，访客打开即可下载最新源码：
 
-- `web/index.html`：下载页面（终端风格，离线可用，无外部依赖）；
+- `web/index.html`：下载页面（终端风格）；按钮指向 GitHub 标准源码打包地址，部署到静态托管后也不会因本地 zip 缺失而 404；
 - `web/serve.py`：静态文件服务，绑定 `0.0.0.0`，支持并发访问；
-- `bin/build-zip.sh`：首次发布前生成 `web/ralp-prototype.zip`，排除 `.git/`、`data/` 与缓存目录。
+- `bin/build-zip.sh`：本地演示用，生成 `web/ralp-prototype.zip`，排除 `.git/`、`data/` 与缓存目录；该 zip 是构建产物，不进 Git。
 
-启动：
+本地启动：
 
 ```bash
 python3 web/serve.py 8080
 # 页面: http://<本机IP>:8080/web/index.html
-# 打包: http://<本机IP>:8080/web/ralp-prototype.zip
+# 本地打包: http://<本机IP>:8080/web/ralp-prototype.zip
 ```
 
 同一网络内的其他设备可通过本机 IP 访问；若要从公网打开，需要把 `web/` 部署到静态托管平台，或使用内网穿透 / 端口转发。
