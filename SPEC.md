@@ -140,7 +140,7 @@ JSON 通用字段：
 3. 用相同慢哈希参数计算提交密码的摘要，比对是否一致；
 4. 一致 → 认证成功；不一致 → 计入失败次数。
 
-### 5.5 AUTH_RESULT（B → A）结果与防护
+### 5.5 AUTH_OK / AUTH_FAIL（B → A）结果与防护
 成功：
 ```json
 { "type": "AUTH_OK", "payload": { "message": "welcome" } }
@@ -176,7 +176,8 @@ JSON 通用字段：
 
 ### 5.7 SESSION（会话落地）
 认证与指纹通过后，进入会话模式：
-- `mode`: `terminal`（命令行终端）或 `desktop`（图形桌面）；
+- `mode`: `terminal`（命令行终端）或 `desktop`（图形桌面占位）；
+- 服务端只接受协议定义的会话模式；未知模式返回 `status=unsupported_mode` 并断开；
 - 会话状态由服务端维护，支持断线保存与重连恢复。
 
 ### 5.8 断线与 RECONNECT
@@ -220,10 +221,13 @@ ralp/
 ├── SPEC.md            # 本规格
 ├── README.md          # 运行说明
 ├── bin/
-│   └── ralp-admin     # 管理命令包装脚本
+│   ├── ralp-admin     # 管理命令包装脚本
+│   └── build-zip.sh   # 构建源码 zip 打包
+├── tests/             # 协议帧、密码学与会话模式单元测试
 ├── web/
 │   ├── index.html     # 公开下载页（静态）
 │   └── serve.py       # 静态文件服务（0.0.0.0，并发访问）
+├── requirements.txt   # Python 运行依赖
 └── ralp/
     ├── __init__.py
     ├── crypto.py      # KDF、AES、指纹、慢哈希封装
