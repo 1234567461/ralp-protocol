@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RALP 协议原型 · 下载</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #1a1d24;
+      --line: #2b2f38;
+      --text: #e8eaee;
+      --muted: #9aa3b2;
+      --accent: #4cc38a;
+      --accent-dark: #2f9e6b;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      border: 1px solid var(--accent-dark);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 28px; line-height: 1.3; margin-bottom: 12px; }
+    h1 span { color: var(--muted); font-size: 16px; font-weight: 400; display: block; margin-top: 6px; }
+    .desc { color: var(--muted); line-height: 1.8; margin: 16px 0 28px; }
+    .download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #08130d;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .download:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 14px; }
+    .files {
+      margin-top: 30px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .files h2 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .files ul { list-style: none; }
+    .files li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .files li:last-child { border-bottom: none; }
+    .files li .name { color: var(--text); }
+    .files li .role { color: var(--muted); }
+    .note {
+      margin-top: 24px;
+      background: #14171d;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .note code { font-family: var(--mono); color: var(--accent); }
+    footer { margin-top: 26px; color: var(--muted); font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Remote Safety Login Terminal/Desktop Protocol</div>
+    <h1>RALP 协议原型
+      <span>远程安全登录终端 / 桌面协议 · Python 参考实现</span>
+    </h1>
+
+    <p class="desc">
+      包含握手协商、每会话独立密钥、AES-256-GCM 加密、bcrypt 慢哈希认证、失败限速与拉黑、
+      主机指纹核验、断线恢复、并发排队取票、用户密码管理与并发性能基准。
+    </p>
+
+    <a class="download" href="ralp-prototype.zip" download>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      下载源码打包
+    </a>
+    <span class="meta">ZIP · Python 3 · 离线可用</span>
+
+    <section class="files">
+      <h2>打包内容</h2>
+      <ul>
+        <li><span class="name">SPEC.md</span><span class="role">协议规格：帧格式、状态机、认证、排队、密码存储</span></li>
+        <li><span class="name">ralp/server.py</span><span class="role">服务端：排队、握手、认证、指纹、会话、断线恢复</span></li>
+        <li><span class="name">ralp/client.py</span><span class="role">客户端：加密凭证、指纹校验、会话与重连</span></li>
+        <li><span class="name">ralp/crypto.py</span><span class="role">KDF、AES-256-GCM、主机指纹、bcrypt 慢哈希</span></li>
+        <li><span class="name">ralp/protocol.py</span><span class="role">长度前缀帧、FrameReader、消息类型</span></li>
+        <li><span class="name">ralp/admin.py</span><span class="role">本地管理命令：列用户、加用户、改密码</span></li>
+        <li><span class="name">ralp/bench.py</span><span class="role">并发吞吐与延迟基准</span></li>
+        <li><span class="name">ralp/applog.py</span><span class="role">控制台 + 文件双写日志</span></li>
+        <li><span class="name">bin/ralp-admin</span><span class="role">管理命令包装脚本</span></li>
+      </ul>
+    </section>
+
+    <div class="note">
+      运行依赖：<code>pip install bcrypt cryptography</code>。
+      解压后参考 <code>ralp/README.md</code> 启动服务端与客户端。
+      本原型使用本地 TCP 演示，生产环境需叠加 TLS；管理命令应限制为本地管理员执行。
+    </div>
+
+    <footer>RALP prototype · 仅供学习与协议设计参考</footer>
+  </main>
+</body>
+</html>
