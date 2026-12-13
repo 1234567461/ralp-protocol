@@ -1,0 +1,6 @@
+#!/bin/sh
+# RALP 本地管理命令入口
+# 用法: bin/ralp-admin list | add <user> <password> | passwd <user> <new-password>
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+ROOT_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+PYTHONPATH="$ROOT_DIR" exec python3 -m ralp.admin "$@"
