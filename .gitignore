@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# RALP runtime data (users, admin hash, session files, logs)
+data/
+
+# Packaged build artifact (rebuilt from source)
+web/ralp-prototype.zip
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
