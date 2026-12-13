@@ -105,7 +105,7 @@
     </h1>
 
     <p class="desc">
-      包含握手协商、每会话独立密钥、AES-256-GCM 加密、bcrypt 慢哈希认证、失败限速与拉黑、
+      包含握手协商、每会话独立密钥、AES-256-GCM 加密、TLS 传输通道、bcrypt 慢哈希认证、失败限速与拉黑、
       主机指纹核验、断线恢复、并发排队取票、用户密码管理与并发性能基准。
     </p>
 
@@ -127,6 +127,7 @@
         <li><span class="name">ralp/client.py</span><span class="role">客户端：加密凭证、指纹校验、会话与重连</span></li>
         <li><span class="name">ralp/crypto.py</span><span class="role">KDF、AES-256-GCM、主机指纹、bcrypt 慢哈希</span></li>
         <li><span class="name">ralp/protocol.py</span><span class="role">长度前缀帧、FrameReader、消息类型</span></li>
+        <li><span class="name">ralp/tlsutil.py</span><span class="role">TLS 上下文、自签证书生成与 socket 包装</span></li>
         <li><span class="name">ralp/admin.py</span><span class="role">本地管理命令：列用户、加用户、改密码</span></li>
         <li><span class="name">ralp/bench.py</span><span class="role">并发吞吐与延迟基准</span></li>
         <li><span class="name">ralp/applog.py</span><span class="role">控制台 + 文件双写日志</span></li>
@@ -135,9 +136,9 @@
     </section>
 
     <div class="note">
-      运行依赖：<code>pip install bcrypt cryptography</code>。
+      运行依赖：<code>pip install -r requirements.txt</code>。
       解压后参考 <code>ralp/README.md</code> 启动服务端与客户端。
-      本原型使用本地 TCP 演示，生产环境需叠加 TLS；管理命令应限制为本地管理员执行。
+      原型内置自签证书 TLS 演示；生产环境需使用受信任 CA 证书并校验主机名与证书链，管理命令应限制为本地管理员执行。
     </div>
 
     <footer>RALP prototype · 仅供学习与协议设计参考</footer>
