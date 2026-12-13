@@ -27,12 +27,16 @@
 | `ralp/applog.py` | 服务端/客户端双写日志（控制台 + `data/logs/` 文件） |
 | `ralp/bench.py` | 并发性能基准：统计认证吞吐、平均/p50/p95/最大延迟 |
 | `ralp/admin.py` | 本地管理命令：列用户、添加用户、修改密码 |
+| `tests/` | 协议帧、KDF、AES-GCM、指纹与慢哈希单元测试 |
 | `bin/ralp-admin` | 管理命令包装脚本，解压后可直接调用 |
+| `bin/build-zip.sh` | 构建 `web/ralp-prototype.zip` 源码打包 |
+| `requirements.txt` | Python 运行依赖清单 |
 
 ## 依赖
 
 ```bash
-pip install bcrypt cryptography
+pip install -r requirements.txt
+# 等价于: pip install bcrypt cryptography
 ```
 
 ## TLS 传输层
@@ -69,6 +73,8 @@ PYTHONPATH=. python3 -m ralp.server
 ```bash
 cd ralp
 PYTHONPATH=. python3 -m ralp.client root 1ASGE32WW
+# 第三个参数可选会话模式: terminal（默认）或 desktop
+PYTHONPATH=. python3 -m ralp.client root 1ASGE32WW desktop
 ```
 
 ### 测试错误密码（触发失败计数）
@@ -76,6 +82,14 @@ PYTHONPATH=. python3 -m ralp.client root 1ASGE32WW
 ```bash
 PYTHONPATH=. python3 -m ralp.client root wrongpass
 ```
+
+## 单元测试
+
+```bash
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+```
+
+覆盖消息帧编解码、会话密钥派生、AES-GCM 加解密与完整性校验、主机指纹比较、bcrypt 慢哈希校验，以及 `terminal` / `desktop` 会话模式校验。
 
 ## 日志
 
@@ -159,7 +173,8 @@ RALP_ADMIN_PASSWORD=<admin-password> ./bin/ralp-admin passwd root NewPass123
 `web/` 目录提供一个静态下载页，访客打开即可下载源码打包：
 
 - `web/index.html`：下载页面（终端风格，离线可用，无外部依赖）；
-- `web/serve.py`：静态文件服务，绑定 `0.0.0.0`，支持并发访问。
+- `web/serve.py`：静态文件服务，绑定 `0.0.0.0`，支持并发访问；
+- `bin/build-zip.sh`：首次发布前生成 `web/ralp-prototype.zip`，排除 `.git/`、`data/` 与缓存目录。
 
 启动：
 
