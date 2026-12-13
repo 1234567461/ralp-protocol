@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import socket
 
-from . import crypto, protocol
+from . import crypto, protocol, tlsutil
 from .applog import FileLogger
 from .protocol import (
     AUTH,
@@ -55,6 +55,13 @@ class RalpClient:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.logger.log(f"[connect] {HOST}:{PORT} user={self.username}")
         self.sock.connect((HOST, PORT))
+
+        if tlsutil.USE_TLS:
+            self.sock = tlsutil.wrap_client(self.sock)
+            der = self.sock.getpeercert(binary_form=True)
+            if der:
+                fp = tlsutil.certificate_fingerprint(der)
+                self.logger.log(f"[tls] certificate fingerprint={fp[:16]}...")
 
         # 1. 握手协商
         self._send(CLIENT_HELLO, {
