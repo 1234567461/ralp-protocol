@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ralp-protocol"
+version = "1.1.0"
+description = "Remote Security Login Terminal/Desktop Protocol reference implementation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "bcrypt>=4.0.0",
+    "cryptography>=42.0.0",
+]
+
+[project.scripts]
+ralp = "ralp.cli:main"
+
+[tool.setuptools]
+packages = ["ralp"]
