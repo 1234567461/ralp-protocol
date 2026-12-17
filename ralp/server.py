@@ -450,12 +450,15 @@ class RalpServer:
                         raise ProtocolError("unexpected_message", msg.type)
 
                     payload = msg.payload
-                    versions = payload.get("versions")
-                    offers_v11 = "client_ecdh_pub" in payload and (
-                        versions is None or "1.1" in versions
+                    versions = protocol.require_string_list(payload, "versions")
+                    client_ecdh_pub = payload.get("client_ecdh_pub")
+                    offers_v11 = (
+                        isinstance(client_ecdh_pub, str)
+                        and bool(client_ecdh_pub)
+                        and ("1.1" in versions or not versions)
                     )
                     if not offers_v11:
-                        if self.allow_v1_0 and (versions is None or "1.0" in versions):
+                        if self.allow_v1_0 and ("1.0" in versions or not versions):
                             # 旧客户端: 走 v1.0 兼容握手 (无前向保密, 已在审计日志留痕)
                             legacy_v10.serve_connection(self, conn, reader, source, payload)
                             return
@@ -463,16 +466,17 @@ class RalpServer:
                             "no_shared_version",
                             f"client offers {versions}, server supports {self.supported_versions}",
                         )
+                    client_nonce_b64 = protocol.require_nonempty_str(payload, "client_nonce")
+                    client_ecdh_pub = protocol.require_nonempty_str(payload, "client_ecdh_pub")
                     try:
-                        client_nonce = crypto._b64d(payload["client_nonce"])
-                        client_ecdh_pub = payload["client_ecdh_pub"]
-                    except (KeyError, ValueError) as exc:
-                        raise ProtocolError("bad_hello", str(exc)) from exc
+                        client_nonce = crypto._b64d(client_nonce_b64)
+                    except ValueError as exc:
+                        raise ProtocolError("bad_hello", "bad client_nonce") from exc
 
                     if not 16 <= len(client_nonce) <= 64:
                         raise ProtocolError("bad_hello", "bad client_nonce length")
 
-                    algorithms = payload.get("algorithms") or []
+                    algorithms = protocol.require_string_list(payload, "algorithms")
                     if "AES-256-GCM" not in algorithms:
                         raise ProtocolError(
                             "no_shared_algorithm", "AES-256-GCM is required"
@@ -490,6 +494,8 @@ class RalpServer:
                         shared, salt
                     )
                     session_id = crypto.new_session_id()
+                    with self._lock:
+                        self.session_keys[session_id] = session_key
 
                     transcript = crypto.transcript_hash(
                         {
