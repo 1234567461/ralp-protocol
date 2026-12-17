@@ -99,14 +99,15 @@
 </head>
 <body>
   <main class="card">
-    <div class="badge">Remote Safety Login Terminal/Desktop Protocol</div>
+    <div class="badge">Remote Security Login Terminal/Desktop Protocol · v1.1</div>
     <h1>RALP 协议原型
       <span>远程安全登录终端 / 桌面协议 · Python 参考实现</span>
     </h1>
 
     <p class="desc">
-      包含握手协商、每会话独立密钥、AES-256-GCM 加密、TLS 传输通道、bcrypt 慢哈希认证、失败限速与拉黑、
-      主机指纹核验、断线恢复、并发排队取票、用户密码管理与并发性能基准。
+      包含版本协商（1.0 ↔ 1.1 双向兼容）、X25519 ECDHE 每会话密钥、Ed25519 主机身份核验、
+      AES-256-GCM 加密、TLS 传输通道、bcrypt 慢哈希认证、失败限速与拉黑、
+      断线恢复、并发排队取票、用户密码管理与并发性能基准。
     </p>
 
     <a class="download" href="https://github.com/1234567461/ralp-protocol/archive/refs/heads/main.zip">
@@ -122,11 +123,12 @@
     <section class="files">
       <h2>打包内容</h2>
       <ul>
-        <li><span class="name">SPEC.md</span><span class="role">协议规格：帧格式、状态机、认证、排队、密码存储</span></li>
-        <li><span class="name">ralp/server.py</span><span class="role">服务端：排队、握手、认证、指纹、会话、断线恢复</span></li>
-        <li><span class="name">ralp/client.py</span><span class="role">客户端：加密凭证、指纹校验、会话与重连</span></li>
-        <li><span class="name">ralp/crypto.py</span><span class="role">KDF、AES-256-GCM、主机指纹、bcrypt 慢哈希</span></li>
+        <li><span class="name">SPEC.md</span><span class="role">协议规格：帧格式、状态机、版本协商、认证、排队、密码存储</span></li>
+        <li><span class="name">ralp/server.py</span><span class="role">服务端：版本协商、排队、握手、认证、会话、断线恢复</span></li>
+        <li><span class="name">ralp/client.py</span><span class="role">客户端：加密凭证、主机核验、会话与重连、降级开关</span></li>
+        <li><span class="name">ralp/crypto.py</span><span class="role">ECDHE/HKDF、Ed25519、AES-256-GCM、bcrypt 慢哈希</span></li>
         <li><span class="name">ralp/protocol.py</span><span class="role">长度前缀帧、FrameReader、消息类型</span></li>
+        <li><span class="name">ralp/legacy_v10.py</span><span class="role">v1.0 兼容握手（显式开启，无前向保密）</span></li>
         <li><span class="name">ralp/tlsutil.py</span><span class="role">TLS 上下文、自签证书生成与 socket 包装</span></li>
         <li><span class="name">ralp/admin.py</span><span class="role">本地管理命令：列用户、加用户、改密码</span></li>
         <li><span class="name">ralp/bench.py</span><span class="role">并发吞吐与延迟基准</span></li>
@@ -137,7 +139,7 @@
 
     <div class="note">
       运行依赖：<code>pip install -r requirements.txt</code>。
-      解压后参考 <code>ralp/README.md</code> 启动服务端与客户端。
+      解压后参考 <code>README.md</code> 启动服务端与客户端。
       原型内置自签证书 TLS 演示；生产环境需使用受信任 CA 证书并校验主机名与证书链，管理命令应限制为本地管理员执行。
     </div>
 
