@@ -1,6 +1,6 @@
-"""RALP — Remote Safety Login Terminal/Desktop Protocol.
+"""RALP — Remote Security Login Terminal/Desktop Protocol.
 
-Prototype implementation package.
+Prototype implementation package (spec v1.1).
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
