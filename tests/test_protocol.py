@@ -98,6 +98,21 @@ class ProtocolTest(unittest.TestCase):
         self.assertTrue(protocol.valid_mode("desktop"))
         self.assertFalse(protocol.valid_mode("graphical-shell"))
 
+    def test_string_list_payload_field_is_strictly_typed(self) -> None:
+        self.assertEqual(protocol.require_string_list({"versions": ["1.1"]}, "versions"), ["1.1"])
+        self.assertEqual(protocol.require_string_list({}, "versions"), [])
+        with self.assertRaises(protocol.ProtocolError):
+            protocol.require_string_list({"versions": {"1.1": True}}, "versions")
+        with self.assertRaises(protocol.ProtocolError):
+            protocol.require_string_list({"versions": [1]}, "versions")
+
+    def test_nonempty_string_payload_field_is_strictly_typed(self) -> None:
+        self.assertEqual(protocol.require_nonempty_str({"host": "x"}, "host"), "x")
+        with self.assertRaises(protocol.ProtocolError):
+            protocol.require_nonempty_str({"host": ""}, "host")
+        with self.assertRaises(protocol.ProtocolError):
+            protocol.require_nonempty_str({"host": 1}, "host")
+
 
 if __name__ == "__main__":
     unittest.main()

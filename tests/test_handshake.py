@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import os
 import socket
 import struct
 import tempfile
@@ -138,6 +139,35 @@ class HandshakeTest(unittest.TestCase):
         self.assertEqual(len(ids), 200)
         for sid in ids:
             self.assertTrue(protocol.valid_session_id(sid))
+
+    def test_09_malformed_hello_returns_protocol_error(self) -> None:
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+            hello = protocol.Message(
+                protocol.CLIENT_HELLO,
+                1,
+                "",
+                {
+                    "versions": ["1.1"],
+                    "client_nonce": crypto._b64e(os.urandom(32)),
+                    "client_ecdh_pub": "not-a-public-key",
+                    "algorithms": {"bad": True},
+                },
+            )
+            sock.sendall(protocol.encode_message(hello))
+            reader = protocol.FrameReader()
+            msg = reader.read_message(sock, timeout=5)
+            self.assertIsNotNone(msg)
+            self.assertEqual(msg.type, protocol.PROTOCOL_ERROR)
+
+        again = self._client()
+        self.assertTrue(again.connect())
+        again.close("test done")
+
+    def test_10_session_key_is_registered_for_active_session(self) -> None:
+        client = self._client()
+        self.assertTrue(client.connect())
+        self.assertIn(client.session_id, self.srv.session_keys)
+        client.close("test done")
 
 
 if __name__ == "__main__":
