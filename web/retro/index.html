@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Retro XP UI Kit · 2000 年代桌面复古界面</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xp.css@0.2.6/dist/XP.css">
 <style>
   :root {
     --xp-blue: #3a6ea5;
@@ -31,6 +32,7 @@
     overflow: hidden;
   }
 
+  /* ========== 桌面 ========== */
   .desktop {
     position: fixed;
     inset: 0 0 38px 0;
@@ -67,55 +69,25 @@
   .icon .glyph {
     width: 42px; height: 42px;
     display: grid; place-items: center;
-    font-size: 24px;
     background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0));
     border: 1px solid rgba(255,255,255,.18);
     border-radius: 6px;
     filter: drop-shadow(1px 2px 1px rgba(0,0,0,.45));
   }
+  .icon .glyph svg { width: 34px; height: 34px; }
   .icon.browser .glyph { background: linear-gradient(180deg, #e8f4ff, #79b9ee); color: #14385f; }
   .icon span.label { text-align: center; line-height: 1.25; font-size: 12px; }
   .icon.selected { outline: 1px dotted #fff; background: rgba(255,255,255,.12); }
 
+  /* ========== 窗口定位（Luna 控件外观由 XP.css 提供） ========== */
   .window {
     position: absolute;
     min-width: 320px;
-    background: var(--xp-face);
-    border: 1px solid var(--xp-shadow-dark);
-    box-shadow: 2px 3px 10px rgba(0,0,0,.45);
     display: flex;
     flex-direction: column;
+    box-shadow: 2px 3px 10px rgba(0,0,0,.45);
   }
   .window.active { z-index: 20; }
-  .titlebar {
-    height: 28px;
-    background: var(--xp-title);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    padding: 3px 5px 3px 8px;
-    gap: 8px;
-    font-weight: bold;
-    text-shadow: 1px 1px 1px rgba(0,0,0,.55);
-  }
-  .window.inactive .titlebar { background: var(--xp-title-inactive); }
-  .titlebar .title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .titlebar .title::before { content: "🗔 "; }
-  .win-buttons { display: flex; gap: 3px; }
-  .win-btn {
-    width: 21px; height: 21px;
-    border: 1px solid #fff;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #fdfdfd, #c9c6b8);
-    color: #111;
-    font-weight: bold;
-    font-size: 11px;
-    line-height: 1;
-    display: grid; place-items: center;
-    cursor: pointer;
-    text-shadow: none;
-  }
-  .win-btn.close { background: linear-gradient(180deg, #f6a08c, #d9472b); color: #fff; }
   .menubar {
     display: flex;
     gap: 2px;
@@ -124,65 +96,39 @@
   }
   .menubar .menu { padding: 3px 10px; cursor: default; }
   .menubar .menu:hover, .menubar .menu.open { background: var(--xp-blue); color: #fff; }
-  .window-body {
-    flex: 1;
-    padding: 12px;
-    overflow: auto;
-  }
+  .window-body { flex: 1; overflow: auto; }
 
-  .xp-group {
-    border: 1px solid #aca899;
-    padding: 12px 10px 10px;
-    margin-bottom: 14px;
-    position: relative;
-  }
-  .xp-group legend { padding: 0 6px; font-weight: bold; }
+  /* ========== 自定义布局辅助 ========== */
+  fieldset { margin-bottom: 14px; }
   .xp-row { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
-
-  .xp-button {
-    font-family: var(--ui);
-    font-size: 13px;
-    min-width: 84px;
-    padding: 5px 14px;
-    background: linear-gradient(180deg, #fdfdfd 0%, #ece9d8 45%, #d6d2c2 100%);
-    border: 1px solid var(--xp-border);
-    box-shadow: inset 1px 1px 0 var(--xp-shadow-light), inset -1px -1px 0 #aca899;
-    border-radius: 3px;
-    cursor: pointer;
-  }
-  .xp-button:active { background: #d6d2c2; box-shadow: inset 1px 1px 3px rgba(0,0,0,.35); }
-  .xp-button.primary { font-weight: bold; }
-  .xp-button:disabled { color: #808080; cursor: default; }
-
-  .xp-input, .xp-select {
-    font-family: var(--ui);
-    font-size: 13px;
-    padding: 4px 6px;
+  .xp-list {
     border: 1px solid #7f9db9;
     background: #fff;
-    min-width: 180px;
+    min-height: 110px;
+    overflow: auto;
   }
-  .xp-checkbox, .xp-radio { display: flex; align-items: center; gap: 6px; cursor: default; }
-  .xp-checkbox input, .xp-radio input { accent-color: var(--xp-blue); }
-
-  .xp-list { border: 1px solid #7f9db9; background: #fff; min-height: 110px; overflow: auto; }
   .xp-list ul { list-style: none; }
   .xp-list li { padding: 5px 10px; }
   .xp-list li.selected { background: var(--xp-blue); color: #fff; }
-
   .xp-table { border-collapse: collapse; width: 100%; background: #fff; }
   .xp-table th, .xp-table td { border: 1px solid #d4d0c8; padding: 5px 8px; font-size: 12px; }
   .xp-table th { background: #ece9d8; }
 
-  .statusbar { display: flex; gap: 8px; border-top: 1px solid #d4d0c8; padding: 4px 8px; background: var(--xp-face); }
-  .statusbar .pane { border: 1px solid #aca899; box-shadow: inset 1px 1px 2px rgba(0,0,0,.12); padding: 2px 10px; flex: 1; }
-
-  .dialog { position: absolute; width: 420px; background: var(--xp-face); border: 1px solid var(--xp-shadow-dark); box-shadow: 3px 4px 14px rgba(0,0,0,.5); z-index: 40; }
+  /* ========== 对话框 ========== */
+  .dialog {
+    position: absolute;
+    width: 420px;
+    background: var(--xp-face);
+    border: 1px solid var(--xp-shadow-dark);
+    box-shadow: 3px 4px 14px rgba(0,0,0,.5);
+    z-index: 40;
+  }
   .dialog-body { display: flex; gap: 14px; padding: 18px 16px; }
   .dialog-icon { font-size: 34px; }
   .dialog-text { flex: 1; line-height: 1.6; }
   .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 0 16px 16px; }
 
+  /* ========== 任务栏 ========== */
   .taskbar {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -225,51 +171,88 @@
     cursor: pointer;
   }
   .task-item.active { background: linear-gradient(180deg, #1c4fae, #123f93); }
-  .tray { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #fff; background: linear-gradient(180deg, #2583d8, #1768b8); border-left: 1px solid rgba(255,255,255,.2); }
+  .tray {
+    height: 30px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    color: #fff;
+    background: linear-gradient(180deg, #2583d8, #1768b8);
+    border-left: 1px solid rgba(255,255,255,.2);
+  }
   .clock { font-family: var(--ui); }
 
-  .start-menu { position: absolute; left: 6px; bottom: 42px; width: 320px; background: var(--xp-face); border: 1px solid var(--xp-shadow-dark); border-radius: 8px 8px 0 0; box-shadow: 2px -2px 12px rgba(0,0,0,.4); display: none; overflow: hidden; z-index: 90; }
+  /* ========== 开始菜单 ========== */
+  .start-menu {
+    position: absolute;
+    left: 6px; bottom: 42px;
+    width: 320px;
+    background: var(--xp-face);
+    border: 1px solid var(--xp-shadow-dark);
+    border-radius: 8px 8px 0 0;
+    box-shadow: 2px -2px 12px rgba(0,0,0,.4);
+    display: none;
+    overflow: hidden;
+    z-index: 90;
+  }
   .start-menu.open { display: flex; }
   .start-left { flex: 1; padding: 10px; }
-  .start-right { width: 128px; background: linear-gradient(180deg, #c9dcf3, #9fc5ee); padding: 10px; border-left: 1px solid #aca899; }
+  .start-right {
+    width: 128px;
+    background: linear-gradient(180deg, #c9dcf3, #9fc5ee);
+    padding: 10px;
+    border-left: 1px solid #aca899;
+  }
   .start-user { font-weight: bold; margin-bottom: 10px; }
   .start-link { padding: 7px 8px; display: flex; gap: 8px; align-items: center; }
   .start-link:hover { background: var(--xp-blue); color: #fff; border-radius: 3px; }
 
-  .toast { position: absolute; right: 16px; top: 16px; width: 280px; background: var(--xp-face-light); border: 1px solid var(--xp-border); box-shadow: 2px 3px 8px rgba(0,0,0,.35); padding: 12px; display: none; z-index: 50; }
+  .toast {
+    position: absolute;
+    right: 16px; top: 16px;
+    width: 280px;
+    background: var(--xp-face-light);
+    border: 1px solid var(--xp-border);
+    box-shadow: 2px 3px 8px rgba(0,0,0,.35);
+    padding: 12px;
+    display: none;
+    z-index: 50;
+  }
   .toast.show { display: block; }
   .toast h4 { margin-bottom: 6px; }
 
   .hint { color: #444; line-height: 1.7; }
   code { font-family: var(--mono); background: #fff; border: 1px solid #d4d0c8; padding: 1px 4px; }
 
-  @media (max-width: 720px) { .window { min-width: 260px; } .desktop-icons { flex-direction: row; flex-wrap: wrap; } }
+  @media (max-width: 720px) {
+    .window { min-width: 260px; }
+    .desktop-icons { flex-direction: row; flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
 
 <div class="desktop" id="desktop">
   <div class="desktop-icons">
-    <div class="icon" data-window="welcome"><div class="glyph">💻</div><span class="label">我的电脑</span></div>
-    <div class="icon browser" data-window="browser"><div class="glyph">🌐</div><span class="label">网吧浏览器</span></div>
-    <div class="icon" data-window="controls"><div class="glyph">🎛️</div><span class="label">控制面板</span></div>
-    <div class="icon" data-window="files"><div class="glyph">📁</div><span class="label">示例文件夹</span></div>
-    <div class="icon" data-window="about"><div class="glyph">❓</div><span class="label">关于本套件</span></div>
+    <div class="icon" data-window="welcome"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="15" rx="1" fill="#2b5797" stroke="#fff" stroke-width="1.5"/><rect x="8" y="9" width="16" height="9" fill="#cfe8ff"/><rect x="13" y="22" width="6" height="3" fill="#777"/><rect x="10" y="25" width="12" height="2" fill="#999"/></svg></div><span class="label">我的电脑</span></div>
+    <div class="icon browser" data-window="browser"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#1f8fde" stroke="#fff" stroke-width="1.5"/><ellipse cx="16" cy="16" rx="6" ry="12" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M4 16h24" stroke="#fff" stroke-width="1.5"/></svg></div><span class="label">网吧浏览器</span></div>
+    <div class="icon" data-window="controls"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4" height="22" fill="#ece9d8" stroke="#555"/><rect x="14" y="5" width="4" height="22" fill="#ece9d8" stroke="#555"/><rect x="22" y="5" width="4" height="22" fill="#ece9d8" stroke="#555"/><circle cx="8" cy="11" r="3" fill="#3a6ea5"/><circle cx="16" cy="20" r="3" fill="#3a6ea5"/><circle cx="24" cy="8" r="3" fill="#3a6ea5"/></svg></div><span class="label">控制面板</span></div>
+    <div class="icon" data-window="files"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h9l3 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" fill="#ffd45a" stroke="#9a7b18" stroke-width="1.5"/><path d="M3 14h26" stroke="#9a7b18" stroke-width="1.5"/></svg></div><span class="label">示例文件夹</span></div>
+    <div class="icon" data-window="about"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#f5f3ea" stroke="#555" stroke-width="1.5"/><path d="M12 12a4 4 0 1 1 6 3.4c-1 .7-2 1.2-2 2.6" fill="none" stroke="#2b5797" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="23" r="1.5" fill="#2b5797"/></svg></div><span class="label">关于本套件</span></div>
   </div>
 
   <section class="window active" id="win-welcome" style="left:70px;top:50px;width:520px;">
-    <div class="titlebar">
-      <div class="title">欢迎使用 Retro XP UI Kit</div>
-      <div class="win-buttons">
-        <button class="win-btn" data-action="minimize" title="最小化">–</button>
-        <button class="win-btn" data-action="close" title="关闭">×</button>
+    <div class="title-bar">
+      <div class="title-bar-text">欢迎使用 Retro XP UI Kit</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" data-action="minimize"></button>
+        <button aria-label="Close" data-action="close"></button>
       </div>
     </div>
     <div class="menubar">
       <div class="menu">文件(F)</div><div class="menu">编辑(E)</div><div class="menu">查看(V)</div><div class="menu">帮助(H)</div>
     </div>
     <div class="window-body">
-      <div class="xp-group">
+      <fieldset>
         <legend>界面组件预览</legend>
         <div class="xp-row">
           <button class="xp-button primary" data-sound="click">主按钮</button>
@@ -290,9 +273,9 @@
           </select>
           <input class="xp-input" value="输入框示例文本">
         </div>
-      </div>
+      </fieldset>
 
-      <div class="xp-group">
+      <fieldset>
         <legend>音效事件</legend>
         <div class="xp-row">
           <button class="xp-button" data-sound="open">打开窗口</button>
@@ -302,21 +285,21 @@
           <button class="xp-button" data-sound="error">错误提示</button>
         </div>
         <p class="hint">提示音由 Web Audio 实时合成，无需加载外部 WAV/MP3；离线打开页面也能播放。浏览器要求第一次点击后才允许发声。</p>
-      </div>
+      </fieldset>
     </div>
-    <div class="statusbar"><div class="pane">就绪</div><div class="pane">组件：按钮 / 输入 / 选择 / 列表</div></div>
+    <div class="status-bar"><p class="status-bar-field">就绪</p><p class="status-bar-field">组件：按钮 / 输入 / 选择 / 列表</p></div>
   </section>
 
   <section class="window" id="win-controls" style="left:330px;top:120px;width:430px;">
-    <div class="titlebar">
-      <div class="title">控制面板</div>
-      <div class="win-buttons">
-        <button class="win-btn" data-action="minimize" title="最小化">–</button>
-        <button class="win-btn" data-action="close" title="关闭">×</button>
+    <div class="title-bar">
+      <div class="title-bar-text">控制面板</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" data-action="minimize"></button>
+        <button aria-label="Close" data-action="close"></button>
       </div>
     </div>
     <div class="window-body">
-      <div class="xp-group">
+      <fieldset>
         <legend>系统选项</legend>
         <div class="xp-list">
           <ul>
@@ -327,7 +310,7 @@
             <li>用户账户 · 登录与权限</li>
           </ul>
         </div>
-      </div>
+      </fieldset>
       <div class="xp-row">
         <button class="xp-button primary" data-dialog="apply">应用</button>
         <button class="xp-button" data-dialog="cancel">取消</button>
@@ -336,11 +319,11 @@
   </section>
 
   <section class="window" id="win-files" style="left:120px;top:230px;width:460px;">
-    <div class="titlebar">
-      <div class="title">示例文件夹</div>
-      <div class="win-buttons">
-        <button class="win-btn" data-action="minimize" title="最小化">–</button>
-        <button class="win-btn" data-action="close" title="关闭">×</button>
+    <div class="title-bar">
+      <div class="title-bar-text">示例文件夹</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" data-action="minimize"></button>
+        <button aria-label="Close" data-action="close"></button>
       </div>
     </div>
     <div class="window-body">
@@ -357,11 +340,11 @@
   </section>
 
   <section class="window" id="win-browser" style="left:180px;top:80px;width:620px;height:360px;">
-    <div class="titlebar">
-      <div class="title">Internet Explorer · 网吧 07 号机</div>
-      <div class="win-buttons">
-        <button class="win-btn" data-action="minimize" title="最小化">–</button>
-        <button class="win-btn" data-action="close" title="关闭">×</button>
+    <div class="title-bar">
+      <div class="title-bar-text">Internet Explorer · 网吧 07 号机</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" data-action="minimize"></button>
+        <button aria-label="Close" data-action="close"></button>
       </div>
     </div>
     <div class="menubar">
@@ -389,15 +372,15 @@
         <button class="xp-button" data-dialog="apply">刷新公告板</button>
       </div>
     </div>
-    <div class="statusbar"><div class="pane">完成</div><div class="pane">本地演示 · 不连接真实网络</div></div>
+    <div class="status-bar"><p class="status-bar-field">完成</p><p class="status-bar-field">本地演示 · 不连接真实网络</p></div>
   </section>
 
   <section class="window" id="win-about" style="left:390px;top:250px;width:360px;">
-    <div class="titlebar">
-      <div class="title">关于 Retro XP UI Kit</div>
-      <div class="win-buttons">
-        <button class="win-btn" data-action="minimize" title="最小化">–</button>
-        <button class="win-btn" data-action="close" title="关闭">×</button>
+    <div class="title-bar">
+      <div class="title-bar-text">关于 Retro XP UI Kit</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" data-action="minimize"></button>
+        <button aria-label="Close" data-action="close"></button>
       </div>
     </div>
     <div class="window-body">
@@ -412,9 +395,9 @@
   </section>
 
   <div class="dialog" id="dialog" style="left:170px;top:150px;display:none;">
-    <div class="titlebar">
-      <div class="title">系统提示</div>
-      <div class="win-buttons"><button class="win-btn close" data-action="close-dialog">×</button></div>
+    <div class="title-bar">
+      <div class="title-bar-text">系统提示</div>
+      <div class="title-bar-controls"><button aria-label="Close" data-action="close-dialog"></button></div>
     </div>
     <div class="dialog-body">
       <div class="dialog-icon" id="dialogIcon">ℹ️</div>
@@ -464,6 +447,7 @@
 (() => {
   "use strict";
 
+  /* ========== 复古合成音效（Web Audio，无外部音频文件） ========== */
   let audioCtx = null;
   let soundOn = true;
 
@@ -500,9 +484,10 @@
 
   function play(name) {
     if (!soundOn) return;
-    try { (sounds[name] || sounds.click)(); } catch (_) {}
+    try { (sounds[name] || sounds.click)(); } catch (_) { /* 浏览器未允许音频时静默 */ }
   }
 
+  /* ========== 窗口激活、关闭、最小化 ========== */
   const windows = [...document.querySelectorAll(".window")];
 
   function activate(win) {
@@ -516,7 +501,7 @@
 
   windows.forEach(win => {
     win.addEventListener("pointerdown", () => activate(win));
-    win.querySelectorAll(".win-btn").forEach(btn => {
+    win.querySelectorAll(".title-bar-controls button").forEach(btn => {
       btn.addEventListener("click", () => {
         const action = btn.dataset.action;
         if (action === "close") {
@@ -534,6 +519,7 @@
     makeDraggable(win);
   });
 
+  /* ========== 桌面图标 / 任务栏恢复窗口 ========== */
   document.querySelectorAll(".icon").forEach(icon => {
     icon.addEventListener("click", () => {
       document.querySelectorAll(".icon").forEach(i => i.classList.remove("selected"));
@@ -553,11 +539,12 @@
     });
   });
 
+  /* ========== 拖动窗口 ========== */
   function makeDraggable(win) {
-    const bar = win.querySelector(".titlebar");
+    const bar = win.querySelector(".title-bar");
     let dx = 0, dy = 0, dragging = false;
     bar.addEventListener("pointerdown", e => {
-      if (e.target.closest(".win-btn")) return;
+      if (e.target.closest(".title-bar-controls")) return;
       dragging = true;
       dx = e.clientX - win.offsetLeft;
       dy = e.clientY - win.offsetTop;
@@ -573,6 +560,7 @@
     bar.addEventListener("pointerup", () => { dragging = false; });
   }
 
+  /* ========== 按钮与控件音效 ========== */
   document.querySelectorAll("[data-sound]").forEach(el => {
     el.addEventListener("click", () => play(el.dataset.sound));
   });
@@ -580,6 +568,7 @@
   const soundCheckbox = document.querySelector('input[type="checkbox"]');
   soundCheckbox.addEventListener("change", () => { soundOn = soundCheckbox.checked; if (soundOn) play("notify"); });
 
+  /* ========== 对话框 ========== */
   const dialog = document.getElementById("dialog");
   const dialogText = document.getElementById("dialogText");
   const dialogIcon = document.getElementById("dialogIcon");
@@ -595,6 +584,7 @@
   document.getElementById("dialogCancel").addEventListener("click", () => { play("click"); dialog.style.display = "none"; });
   dialog.querySelectorAll("[data-action='close-dialog']").forEach(b => b.addEventListener("click", () => { dialog.style.display = "none"; play("close"); }));
 
+  /* ========== 开始菜单 ========== */
   const startBtn = document.getElementById("startBtn");
   const startMenu = document.getElementById("startMenu");
   startBtn.addEventListener("click", e => {
@@ -606,6 +596,7 @@
     if (!startMenu.contains(e.target) && e.target !== startBtn) startMenu.classList.remove("open");
   });
 
+  /* ========== 时钟 ========== */
   function updateClock() {
     const now = new Date();
     document.getElementById("clock").textContent =
@@ -614,6 +605,7 @@
   updateClock();
   setInterval(updateClock, 1000);
 
+  /* 首次进入播放启动音（需用户已点击页面；否则静默等待） */
   window.addEventListener("pointerdown", () => play("startup"), { once: true });
 })();
 </script>
