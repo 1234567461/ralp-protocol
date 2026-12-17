@@ -1,16 +1,57 @@
 # RALP
 
-**Remote Safety Login Terminal/Desktop Protocol** — 远程安全登录终端 / 桌面协议的 Python 参考实现与协议规格。
+**RALP — Remote Security Login Terminal/Desktop Protocol** — 远程安全登录终端 / 桌面协议的 Python 参考实现与协议规格。
+
+> 名称注意：Intel 的 CPU 功耗接口叫 **RAPL**（Running Average Power Limit），
+> 与本协议 RALP 字母顺序不同、毫无关系。
 
 ## 功能
 
-- 握手协商算法与版本；每会话独立密钥，AES-256-GCM 加密会话数据；
-- bcrypt 慢哈希认证，失败限速、来源记录、超限拉黑，全程审计日志；
-- 主机指纹核验，不匹配判定中间人并断开；断线状态与原因持久化，重连恢复；
+- X25519 ECDHE + HKDF-SHA256 协商每会话密钥，具备前向保密；AES-256-GCM 加密会话数据；
+- Ed25519 主机身份：对握手 transcript 签名，指纹来自真实公钥，**在提交密码之前**完成核验；
+- HMAC 双向密钥确认（`CLIENT_FINISHED` / `SERVER_FINISHED`），绑定 transcript；
+- bcrypt 慢哈希认证，失败按来源 + 账号双维度限速、带过期拉黑，全程审计日志；
+- 断线状态与原因持久化，重连凭**一次性令牌**恢复，且必须绑定同一已认证用户；
+- 帧长度上限、读超时、严格状态机、统一 `PROTOCOL_ERROR`，畸形帧不会拖死服务；
 - TLS 1.2+ 传输加密通道，本地自签证书自动生成；协议层会话密钥与认证保持独立；
-- 多线程并发处理 + FIFO 排队取票（槽位上限、队列容量、票号位置）；
+- 多线程并发处理 + FIFO 排队取票（槽位上限、队列容量、票号位置、排队超时）；
 - 用户与密码本地管理命令，管理员鉴权，`users.json` 热重载；
 - 并发吞吐 / 延迟基准；静态下载页 `web/`。
+
+## 协议版本
+
+当前规格 **v1.1**，相对 v1.0 的破坏性变更（全长说明见 `SPEC.md` 第 0 节）：
+
+| 项 | v1.0 | v1.1 |
+|----|------|------|
+| 会话密钥 | 明文 nonce 拼 SHA-256（无前向保密） | X25519 ECDHE + HKDF |
+| 主机核验 | 硬编码"指纹"，且在 AUTH 之后 | Ed25519 签名 + TOFU pin，在 AUTH 之前 |
+| 密钥确认 | 无 | 双向 HMAC Finished |
+| 会话 ID | 32 bit，可枚举、可路径穿越 | 128 bit + 格式校验 |
+| 重连 | 报 ID 即可 | 一次性令牌 + 用户绑定 |
+| 帧/超时 | 无上限无超时 | 1 MiB 上限 + 读超时 |
+
+### 版本协商与 1.0 ↔ 1.1 双向兼容
+
+`CLIENT_HELLO` 增加 `versions` 字段声明自己支持的版本，服务端在公共版本里取最高者：
+
+- **1.1 ↔ 1.1**：走 ECDHE + `HOST_PROOF` + 双向 Finished；
+- **1.0 客户端 → 1.1 服务端**：旧客户端不带 `versions` 和 `client_ecdh_pub`，服务端判定为 v1.0，回落旧握手（`KEY_EXCHANGE` / 明文 nonce 派生 / 后置 `FINGERPRINT`），复用同一套用户表、限速、会话持久化；
+- **1.1 客户端 → 1.0 服务端**：客户端收到不带 `server_ecdh_pub` 的 `SERVER_HELLO` 后自动回落 v1.0 流程，并在日志里打印"无前向保密、无主机签名"告警。
+
+降级可控、可审计，不会静默发生：
+
+```bash
+# 服务端强制只接 1.1，旧客户端会收到 PROTOCOL_ERROR(no_shared_version)
+RALP_REQUIRE_V11=1 python3 -m ralp.server
+# 客户端拒绝降级 / 只按 v1.0 连
+python3 -m ralp.client root 1ASGE32WW --require-v11
+python3 -m ralp.client root 1ASGE32WW --v10
+```
+
+> **安全提醒**：v1.0 路径没有前向保密，主机"指纹"是公开常量、无法发现 MITM。
+> 兼容模式只为老部署过渡；一旦全部升级，请用 `RALP_REQUIRE_V11=1` 关掉降级，
+> 否则攻击者可以剥离 1.1 能力把连接压回弱档位。
 
 > 原型用于协议设计与学习；传输层为自签证书的 TLS 演示，生产环境需使用 CA 证书并校验主机名与证书链，同时限制管理命令的执行权限。
 
@@ -18,16 +59,17 @@
 
 | 文件 | 作用 |
 |------|------|
-| `SPEC.md` | 协议规格：消息帧、状态机、认证、指纹、断线恢复规则 |
-| `ralp/crypto.py` | KDF（SHA-256 派生）、AES-256-GCM、主机指纹、bcrypt 慢哈希 |
-| `ralp/protocol.py` | 长度前缀消息帧、可复用缓冲的 `FrameReader`、消息类型 |
+| `SPEC.md` | 协议规格：消息帧、状态机、密钥协商、主机身份、认证、断线恢复规则 |
+| `ralp/crypto.py` | X25519 ECDHE、HKDF、HMAC 密钥确认、Ed25519 签名、AES-256-GCM、bcrypt |
+| `ralp/protocol.py` | 长度前缀消息帧、帧上限、读超时、严格解析、状态机常量 |
 | `ralp/tlsutil.py` | TLS 上下文、自签证书生成、服务端/客户端 socket 包装 |
-| `ralp/server.py` | 服务端：多线程连接处理、握手、认证、失败限速/拉黑、日志、会话持久化 |
-| `ralp/client.py` | 客户端原型：握手、加密凭证、指纹校验、会话与重连 |
+| `ralp/server.py` | 服务端：版本协商、握手、主机证明、认证、限速/锁定、会话持久化、重连校验 |
+| `ralp/legacy_v10.py` | v1.0 兼容层：旧握手、旧密钥派生、固定指纹，仅在显式允许时启用 |
+| `ralp/client.py` | 客户端原型：ECDHE、主机身份核验、密钥确认、加密凭证、重连 |
 | `ralp/applog.py` | 服务端/客户端双写日志（控制台 + `data/logs/` 文件） |
 | `ralp/bench.py` | 并发性能基准：统计认证吞吐、平均/p50/p95/最大延迟 |
 | `ralp/admin.py` | 本地管理命令：列用户、添加用户、修改密码 |
-| `tests/` | 协议帧、KDF、AES-GCM、指纹与慢哈希单元测试 |
+| `tests/` | 帧与畸形帧、ECDHE/HKDF/签名、端到端握手与重连、1.0/1.1 互通测试 |
 | `bin/ralp-admin` | 管理命令包装脚本，解压后可直接调用 |
 | `bin/build-zip.sh` | 构建 `web/ralp-prototype.zip` 源码打包 |
 | `requirements.txt` | Python 运行依赖清单 |
@@ -89,7 +131,9 @@ PYTHONPATH=. python3 -m ralp.client root wrongpass
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
-覆盖消息帧编解码、会话密钥派生、AES-GCM 加解密与完整性校验、主机指纹比较、bcrypt 慢哈希校验，以及 `terminal` / `desktop` 会话模式校验。
+覆盖消息帧编解码、帧长度上限与畸形帧拒绝、X25519 协商与 HKDF 密钥分离、
+HMAC 密钥确认、Ed25519 签名与主机密钥持久化、AES-GCM 加解密与 AD 绑定、
+bcrypt 慢哈希、会话 ID 格式校验，以及端到端握手 / 认证 / 重连 / 路径穿越 / 版本降级测试。
 
 ## 日志
 
@@ -166,7 +210,8 @@ RALP_ADMIN_PASSWORD=<admin-password> ./bin/ralp-admin passwd root NewPass123
 - 当前为线程模型；高并发生产环境可替换为 asyncio/NIO 或有界线程池；
 - 传输层已内置 TLS 原型（自签证书、演示关闭链校验）；生产环境需使用 CA 证书并开启主机名与证书链校验；
 - 慢哈希可在安全与性能之间调整 rounds，或换成 Argon2；
-- 主机指纹首次信任需带外确认；重连应作废旧会话密钥并重派。
+- 主机指纹首次信任（TOFU）需带外核对；长期身份私钥 `data/host_key.pem` 应放在受限目录并备份；
+- 重连已改为一次性令牌 + 用户绑定，旧会话密钥随旧连接销毁。
 
 ## 下载网页
 
@@ -190,13 +235,15 @@ python3 web/serve.py 8080
 
 ## 流程对照
 
-1. `CLIENT_HELLO` / `SERVER_HELLO`：算法与版本协商；
-2. `KEY_EXCHANGE`：双方 nonce，派生每会话独立密钥，生成随机会话 ID；
-3. `AUTH`：AES 加密提交用户名密码，服务端 bcrypt 校验；
-4. 失败：记录来源、剩余次数、1 小时超 100 次拉黑；全程审计日志；
-5. `FINGERPRINT`：主机指纹核验，不匹配判定中间人并断开；
-6. `SESSION_START`：进入 terminal / desktop 会话；
-7. 断线保存会话状态与原因；`RECONNECT` 反馈上次断开原因并恢复。
+1. `CLIENT_HELLO`：客户端给出支持的版本、随机 nonce 与 X25519 临时公钥，声明算法；
+2. `SERVER_HELLO`：服务端选定版本并给出自己的 nonce、临时公钥与会话 ID；双方用 ECDHE + HKDF 派生会话密钥；
+3. `HOST_PROOF`：服务端用 Ed25519 对握手 transcript 签名；客户端先校验签名与指纹 pin，**再**提交凭证；
+4. `CLIENT_FINISHED` / `SERVER_FINISHED`：双向 HMAC 确认双方算出同一把密钥；
+5. `AUTH`：AES-256-GCM 加密提交密码（AD 绑定会话与序号），服务端 bcrypt 校验；
+6. 失败：按来源与账号双维度记录，超限锁定并带过期；全程审计日志；
+7. `SESSION_START`：进入 terminal / desktop 会话，下发一次性重连令牌；
+8. 断线保存会话状态与原因；`RECONNECT` 凭令牌恢复，令牌用后即焚；
+9. 1.0 客户端进来时走 `legacy_v10.py` 的兼容握手，同样受限于同一套账号风控。
 
 ## 许可证
 
