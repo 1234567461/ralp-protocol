@@ -69,9 +69,14 @@ python3 -m ralp.client root 1ASGE32WW --v10
 | `ralp/applog.py` | 服务端/客户端双写日志（控制台 + `data/logs/` 文件） |
 | `ralp/bench.py` | 并发性能基准：统计认证吞吐、平均/p50/p95/最大延迟 |
 | `ralp/admin.py` | 本地管理命令：列用户、添加用户、修改密码 |
+| `ralp/parser.py` | 离线解析二进制 RALP 帧流，输出帧序号、长度、类型、会话 ID 与 payload |
+| `ralp/cli.py` | 统一命令行入口：`parse` / `server` / `client` / `admin` / `bench` |
 | `tests/` | 帧与畸形帧、ECDHE/HKDF/签名、端到端握手与重连、1.0/1.1 互通测试 |
+| `bin/ralp` | 源码目录直接运行的 `ralp` 命令包装脚本 |
 | `bin/ralp-admin` | 管理命令包装脚本，解压后可直接调用 |
 | `bin/build-zip.sh` | 构建 `web/ralp-prototype.zip` 源码打包 |
+| `install.sh` | 创建本地虚拟环境、可编辑安装包并链接 `ralp` 命令 |
+| `pyproject.toml` | Python 包元数据、运行依赖与 `ralp` 控制台入口 |
 | `requirements.txt` | Python 运行依赖清单 |
 
 ## 依赖
@@ -79,6 +84,46 @@ python3 -m ralp.client root 1ASGE32WW --v10
 ```bash
 pip install -r requirements.txt
 # 等价于: pip install bcrypt cryptography
+```
+
+## 安装与命令行工具
+
+### 安装脚本
+
+```bash
+./install.sh
+```
+
+脚本会在仓库内创建 `.venv`，以可编辑方式安装当前包，并把 `ralp` 命令链接到
+`~/.local/bin/ralp`。如果该目录不在 `PATH` 中，可直接使用 `$HOME/.local/bin/ralp`。
+
+```bash
+ralp --version
+ralp --help
+```
+
+### 解析二进制帧流
+
+`parse` 子命令离线读取长度前缀 RALP 帧，不需要启动服务端或客户端：
+
+```bash
+# 解析捕获到的二进制文件，输出 JSON 与完整 payload
+ralp parse capture.bin --json --show-payload
+
+# 从标准输入读取
+cat capture.bin | ralp parse --json
+```
+
+输出包含每帧的序号、原始帧长度、消息类型、序号、会话 ID、payload 字段名和 payload 内容。
+
+### 源码目录免安装运行
+
+不执行安装脚本时，也可以直接调用 Python 模块：
+
+```bash
+PYTHONPATH=. python3 -m ralp.cli parse capture.bin --json
+PYTHONPATH=. python3 -m ralp.cli server
+PYTHONPATH=. python3 -m ralp.cli client root 1ASGE32WW
 ```
 
 ## TLS 传输层
