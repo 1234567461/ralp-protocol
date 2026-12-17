@@ -160,6 +160,7 @@ class FrameReader:
         self._buf = bytearray()
         self._off = 0
         self.max_frame = max_frame
+        self.last_frame_size = 0
 
     def read_message(self, stream, timeout: float | None = None) -> Message | None:
         """读取一帧; 干净 EOF 返回 None, 半帧中断抛 ConnectionClosed。"""
@@ -186,6 +187,7 @@ class FrameReader:
                 raise ConnectionClosed("truncated frame body")
 
         body = bytes(self._buf[self._off + 4:body_end])
+        self.last_frame_size = 4 + length
         self._off = body_end
         self._compact()
 
