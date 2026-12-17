@@ -138,9 +138,19 @@ class RalpClient:
         self.negotiated_version = "1.1"
 
         # 2. 派生会话密钥 (ECDHE + HKDF)
-        self.session_id = hello.payload["session_id"]
-        server_nonce = hello.payload["server_nonce"]
-        server_pub = hello.payload["server_ecdh_pub"]
+        self.session_id = hello.payload.get("session_id")
+        server_nonce = hello.payload.get("server_nonce")
+        server_pub = hello.payload.get("server_ecdh_pub")
+        if (
+            not protocol.valid_session_id(self.session_id)
+            or not isinstance(server_nonce, str)
+            or not server_nonce
+            or not isinstance(server_pub, str)
+            or not server_pub
+        ):
+            self.logger.log("malformed server hello")
+            self._abort()
+            return False
         try:
             shared = crypto.ecdh_shared_secret(ecdh_priv, server_pub)
             salt = crypto.handshake_salt(
