@@ -4,7 +4,8 @@
     PYTHONPATH=. python3 -m ralp.bench [并发数]
 
 说明:
-- 每个线程跑一次完整 RALP 流程: HELLO -> KEY_EXCHANGE -> AUTH -> FINGERPRINT -> SESSION_START;
+- 每个线程跑一次完整 RALP 流程: CLIENT_HELLO -> SERVER_HELLO -> HOST_PROOF
+  -> FINISHED -> AUTH -> SESSION_START;
 - 基准只衡量协议握手与认证开销; bcrypt 慢哈希是认证阶段的主要 CPU 成本;
 - 日志文件在基准模式下被静默, 避免并发写同一日志文件干扰测量。
 """
