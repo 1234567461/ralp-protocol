@@ -19,7 +19,7 @@
 
 ## 使用
 
-直接用浏览器打开 `index.html` 即可；页面不依赖外部 CSS、JS、图片或音频文件，离线可用。
+直接用浏览器打开 `index.html` 即可；页面通过 CDN 加载 MIT 许可的 XP.css，图标为内联 SVG，提示音由 Web Audio 合成。
 
 本地预览：
 
@@ -30,9 +30,9 @@ python3 -m http.server 8097
 
 ## 素材与版权说明
 
-页面没有打包原始 Windows 图标或系统 WAV：原始图标、音频和主题属于受版权保护的系统素材。当前版本使用文字、渐变和 Web Audio 复刻同年代视觉与提示音感受；如需替换素材，可在 `<style>` 图标块和 `<script>` 音效表中接入明确许可的外部资源。
-
-浏览器出于自动播放限制，通常需要用户第一次点击页面后才允许发声。
+- 控件外观基于 MIT 许可的 [XP.css](https://botoxparty.github.io/XP.css/) v0.2.6；许可证见 `licenses/XP.css-LICENSE`。
+- 页面没有打包原始 Windows 图标、系统 WAV 或 Luna 主题文件：这些属于受版权保护的系统素材。当前图标为内联 SVG 重绘，提示音由 Web Audio 实时合成。
+- 如需替换素材，可在 `<style>` 图标块和 `<script>` 音效表中接入许可清晰的外部资源。
 
 ## 二次复用
 
