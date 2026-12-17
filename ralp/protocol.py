@@ -79,6 +79,24 @@ def valid_session_id(session_id: str) -> bool:
     return bool(SESSION_ID_RE.match(session_id or ""))
 
 
+def require_string_list(payload: dict[str, Any], key: str) -> list[str]:
+    """读取字符串数组字段; 缺失返回空列表, 类型错误抛 ProtocolError。"""
+    value = payload.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        raise ProtocolError("bad_frame", f"'{key}' must be an array of strings")
+    return list(value)
+
+
+def require_nonempty_str(payload: dict[str, Any], key: str) -> str:
+    """读取非空字符串字段; 缺失或类型错误抛 ProtocolError。"""
+    value = payload.get(key)
+    if not isinstance(value, str) or not value:
+        raise ProtocolError("bad_frame", f"missing or invalid '{key}'")
+    return value
+
+
 @dataclass
 class Message:
     type: str
