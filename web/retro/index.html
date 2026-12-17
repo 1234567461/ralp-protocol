@@ -88,6 +88,8 @@
     box-shadow: 2px 3px 10px rgba(0,0,0,.45);
   }
   .window.active { z-index: 20; }
+  .title-bar-controls { display: flex; gap: 4px; padding: 3px 4px; }
+  .title-bar-controls button { width: 30px; height: 26px; min-width: 30px; }
   .menubar {
     display: flex;
     gap: 2px;
@@ -97,6 +99,7 @@
   .menubar .menu { padding: 3px 10px; cursor: default; }
   .menubar .menu:hover, .menubar .menu.open { background: var(--xp-blue); color: #fff; }
   .window-body { flex: 1; overflow: auto; }
+  .title-bar { touch-action: none; }
 
   /* ========== 自定义布局辅助 ========== */
   fieldset { margin-bottom: 14px; }
@@ -224,8 +227,30 @@
   code { font-family: var(--mono); background: #fff; border: 1px solid #d4d0c8; padding: 1px 4px; }
 
   @media (max-width: 720px) {
-    .window { min-width: 260px; }
-    .desktop-icons { flex-direction: row; flex-wrap: wrap; }
+    body { font-size: 14px; touch-action: manipulation; }
+    .desktop-icons { flex-direction: row; flex-wrap: wrap; gap: 12px; top: 10px; left: 10px; }
+    .icon { width: 72px; }
+    .icon .glyph { width: 38px; height: 38px; }
+    .window {
+      left: 8px !important;
+      top: 56px !important;
+      width: calc(100vw - 16px) !important;
+      min-width: 0;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 110px);
+    }
+    .window-body { max-height: 46vh; }
+    .title-bar-controls button { width: 34px; height: 28px; min-width: 34px; }
+    .xp-row { gap: 8px; }
+    .xp-row button, .dialog-actions button { min-height: 32px; }
+    .dialog {
+      left: 12px !important;
+      top: 72px !important;
+      width: calc(100vw - 24px) !important;
+    }
+    .start-menu { width: calc(100vw - 12px) !important; }
+    .task-items { overflow-x: auto; }
+    .task-item { min-width: 112px; }
   }
 </style>
 </head>
@@ -240,6 +265,7 @@
     <div class="icon" data-window="about"><div class="glyph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#f5f3ea" stroke="#555" stroke-width="1.5"/><path d="M12 12a4 4 0 1 1 6 3.4c-1 .7-2 1.2-2 2.6" fill="none" stroke="#2b5797" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="23" r="1.5" fill="#2b5797"/></svg></div><span class="label">关于本套件</span></div>
   </div>
 
+  <!-- 窗口 1 -->
   <section class="window active" id="win-welcome" style="left:70px;top:50px;width:520px;">
     <div class="title-bar">
       <div class="title-bar-text">欢迎使用 Retro XP UI Kit</div>
@@ -260,18 +286,10 @@
           <button class="xp-button" disabled>禁用按钮</button>
         </div>
         <div class="xp-row">
-          <label class="xp-checkbox"><input type="checkbox" checked> 启用音效</label>
-          <label class="xp-checkbox"><input type="checkbox"> 透明标题栏</label>
-          <label class="xp-radio"><input type="radio" name="theme" checked> 经典蓝</label>
-          <label class="xp-radio"><input type="radio" name="theme"> 橄榄绿</label>
+          <label class="xp-checkbox"><input type="checkbox" id="soundToggle" checked> 启用音效</label>
         </div>
         <div class="xp-row">
-          <select class="xp-select">
-            <option>桌面主题：Luna Blue</option>
-            <option>桌面主题：Luna Olive</option>
-            <option>桌面主题：Windows 经典</option>
-          </select>
-          <input class="xp-input" value="输入框示例文本">
+          <input class="xp-input" value="输入框示例文本" style="flex:1;min-width:180px;">
         </div>
       </fieldset>
 
@@ -287,9 +305,10 @@
         <p class="hint">提示音由 Web Audio 实时合成，无需加载外部 WAV/MP3；离线打开页面也能播放。浏览器要求第一次点击后才允许发声。</p>
       </fieldset>
     </div>
-    <div class="status-bar"><p class="status-bar-field">就绪</p><p class="status-bar-field">组件：按钮 / 输入 / 选择 / 列表</p></div>
+    <div class="status-bar"><p class="status-bar-field">就绪</p><p class="status-bar-field">组件：按钮 / 输入 / 列表</p></div>
   </section>
 
+  <!-- 窗口 2 -->
   <section class="window" id="win-controls" style="left:330px;top:120px;width:430px;">
     <div class="title-bar">
       <div class="title-bar-text">控制面板</div>
@@ -318,6 +337,7 @@
     </div>
   </section>
 
+  <!-- 窗口 3 -->
   <section class="window" id="win-files" style="left:120px;top:230px;width:460px;">
     <div class="title-bar">
       <div class="title-bar-text">示例文件夹</div>
@@ -339,6 +359,7 @@
     </div>
   </section>
 
+  <!-- 网吧浏览器窗口 -->
   <section class="window" id="win-browser" style="left:180px;top:80px;width:620px;height:360px;">
     <div class="title-bar">
       <div class="title-bar-text">Internet Explorer · 网吧 07 号机</div>
@@ -375,6 +396,7 @@
     <div class="status-bar"><p class="status-bar-field">完成</p><p class="status-bar-field">本地演示 · 不连接真实网络</p></div>
   </section>
 
+  <!-- 窗口 4 -->
   <section class="window" id="win-about" style="left:390px;top:250px;width:360px;">
     <div class="title-bar">
       <div class="title-bar-text">关于 Retro XP UI Kit</div>
@@ -386,7 +408,7 @@
     <div class="window-body">
       <p class="hint">
         这是一套独立的 2000 年代桌面复古 UI 演示：包含桌面图标、可拖动窗口、标题栏、菜单栏、
-        按钮、复选框、单选框、输入框、下拉框、列表框、表格、状态栏、对话框、浏览器窗口、开始菜单和任务栏。
+        按钮、复选框、输入框、列表框、表格、状态栏、对话框、浏览器窗口、开始菜单和任务栏。
       </p>
       <div class="xp-row" style="margin-top:12px;">
         <button class="xp-button primary" data-action="close">确定</button>
@@ -394,6 +416,7 @@
     </div>
   </section>
 
+  <!-- 对话框 -->
   <div class="dialog" id="dialog" style="left:170px;top:150px;display:none;">
     <div class="title-bar">
       <div class="title-bar-text">系统提示</div>
@@ -415,6 +438,7 @@
   </div>
 </div>
 
+<!-- 开始菜单 -->
 <div class="start-menu" id="startMenu">
   <div class="start-left">
     <div class="start-user">访客用户</div>
@@ -431,6 +455,7 @@
   </div>
 </div>
 
+<!-- 任务栏 -->
 <footer class="taskbar">
   <button class="start" id="startBtn">开始</button>
   <div class="task-items" id="taskItems">
@@ -457,6 +482,8 @@
     return audioCtx;
   }
 
+  document.addEventListener("pointerdown", () => { try { ctx(); } catch (_) { /* 浏览器未允许音频时静默 */ } });
+
   function tone(freq, start, duration, type = "sine", volume = 0.18, slideTo = null) {
     const ac = ctx();
     const osc = ac.createOscillator();
@@ -473,18 +500,23 @@
   }
 
   const sounds = {
-    click()   { tone(720, 0, 0.06, "square", 0.08); },
-    menu()    { tone(520, 0, 0.07, "triangle", 0.12); tone(640, 0.06, 0.07, "triangle", 0.10); },
-    open()    { tone(330, 0, 0.12, "sine", 0.16, 520); },
-    close()  { tone(520, 0, 0.12, "sine", 0.14, 260); },
-    notify()  { tone(660, 0, 0.10, "sine", 0.15); tone(880, 0.10, 0.16, "sine", 0.15); },
-    error()   { tone(196, 0, 0.18, "sawtooth", 0.16); tone(155, 0.16, 0.24, "sawtooth", 0.16); },
-    startup() { [392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.11, 0.18, "sine", 0.14)); }
+    click()   { tone(720, 0, 0.06, "square", 0.14); },
+    menu()    { tone(520, 0, 0.07, "triangle", 0.18); tone(640, 0.06, 0.07, "triangle", 0.15); },
+    open()    { tone(330, 0, 0.12, "sine", 0.22, 520); },
+    close()  { tone(520, 0, 0.12, "sine", 0.20, 260); },
+    notify()  { tone(660, 0, 0.10, "sine", 0.20); tone(880, 0.10, 0.16, "sine", 0.20); },
+    error()   { tone(196, 0, 0.18, "sawtooth", 0.20); tone(155, 0.16, 0.24, "sawtooth", 0.20); },
+    startup() { [392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.11, 0.18, "sine", 0.17)); }
   };
 
   function play(name) {
     if (!soundOn) return;
-    try { (sounds[name] || sounds.click)(); } catch (_) { /* 浏览器未允许音频时静默 */ }
+    const sound = sounds[name] || sounds.click;
+    try {
+      const ac = ctx();
+      if (ac.state === "suspended") ac.resume().then(sound).catch(() => {});
+      else sound();
+    } catch (_) { /* 浏览器未允许音频时静默 */ }
   }
 
   /* ========== 窗口激活、关闭、最小化 ========== */
@@ -519,13 +551,30 @@
     makeDraggable(win);
   });
 
+  windows.forEach((win, index) => {
+    if (index === 0) return;
+    win.style.display = "none";
+    const task = document.querySelector(`.task-item[data-window="${win.id}"]`);
+    if (task) task.style.display = "none";
+  });
+
+  document.querySelectorAll(".menubar .menu").forEach(menu => {
+    menu.addEventListener("click", () => play("menu"));
+  });
+
   /* ========== 桌面图标 / 任务栏恢复窗口 ========== */
   document.querySelectorAll(".icon").forEach(icon => {
     icon.addEventListener("click", () => {
       document.querySelectorAll(".icon").forEach(i => i.classList.remove("selected"));
       icon.classList.add("selected");
       const win = document.getElementById("win-" + icon.dataset.window);
-      if (win) { win.style.display = "flex"; activate(win); play("open"); }
+      if (win) {
+        win.style.display = "flex";
+        const task = document.querySelector(`.task-item[data-window="${win.id}"]`);
+        if (task) task.style.display = "flex";
+        activate(win);
+        play("open");
+      }
     });
   });
 
@@ -565,7 +614,7 @@
     el.addEventListener("click", () => play(el.dataset.sound));
   });
 
-  const soundCheckbox = document.querySelector('input[type="checkbox"]');
+  const soundCheckbox = document.getElementById("soundToggle");
   soundCheckbox.addEventListener("change", () => { soundOn = soundCheckbox.checked; if (soundOn) play("notify"); });
 
   /* ========== 对话框 ========== */
@@ -576,7 +625,7 @@
   function showDialog(kind) {
     play(kind === "cancel" ? "error" : "notify");
     dialogIcon.textContent = kind === "cancel" ? "⚠️" : "ℹ️";
-    dialogText.textContent = kind === "cancel" ? "操作已取消，未更改任何设置。" : "设置已应用到当前桌面主题。";
+    dialogText.textContent = kind === "cancel" ? "操作已取消，未更改任何设置。" : "设置已应用。";
     dialog.style.display = "block";
   }
   document.querySelectorAll("[data-dialog]").forEach(btn => btn.addEventListener("click", () => showDialog(btn.dataset.dialog)));
