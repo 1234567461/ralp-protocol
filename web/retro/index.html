@@ -442,16 +442,16 @@
 <div class="start-menu" id="startMenu">
   <div class="start-left">
     <div class="start-user">访客用户</div>
-    <div class="start-link">💻 我的电脑</div>
-    <div class="start-link">🎛️ 控制面板</div>
-    <div class="start-link">📁 示例文件夹</div>
-    <div class="start-link">❓ 帮助与支持</div>
+    <div class="start-link" data-window="welcome">💻 我的电脑</div>
+    <div class="start-link" data-window="controls">🎛️ 控制面板</div>
+    <div class="start-link" data-window="files">📁 示例文件夹</div>
+    <div class="start-link" data-window="about">❓ 帮助与支持</div>
   </div>
   <div class="start-right">
-    <div class="start-link">📤 文档</div>
-    <div class="start-link">🎵 音乐</div>
-    <div class="start-link">🖼️ 图片</div>
-    <div class="start-link">🔌 运行…</div>
+    <div class="start-link" data-placeholder="文档">📤 文档</div>
+    <div class="start-link" data-placeholder="音乐">🎵 音乐</div>
+    <div class="start-link" data-placeholder="图片">🖼️ 图片</div>
+    <div class="start-link" data-placeholder="运行…">🔌 运行…</div>
   </div>
 </div>
 
@@ -558,6 +558,19 @@
     if (task) task.style.display = "none";
   });
 
+  /* 窗口内部的关闭按钮（如“关于”里的确定），标题栏按钮已在上面绑定 */
+  windows.forEach(win => {
+    win.querySelectorAll("[data-action='close']").forEach(btn => {
+      if (btn.closest(".title-bar-controls")) return;
+      btn.addEventListener("click", () => {
+        play("close");
+        win.style.display = "none";
+        const task = document.querySelector(`.task-item[data-window="${win.id}"]`);
+        if (task) task.style.display = "none";
+      });
+    });
+  });
+
   document.querySelectorAll(".menubar .menu").forEach(menu => {
     menu.addEventListener("click", () => play("menu"));
   });
@@ -591,20 +604,38 @@
   /* ========== 拖动窗口 ========== */
   function makeDraggable(win) {
     const bar = win.querySelector(".title-bar");
-    let dx = 0, dy = 0, dragging = false;
+    let dx = 0, dy = 0, dragging = false, startTx = 0, startTy = 0;
+    const isMobile = () => window.matchMedia("(max-width: 720px)").matches;
     bar.addEventListener("pointerdown", e => {
       if (e.target.closest(".title-bar-controls")) return;
       dragging = true;
-      dx = e.clientX - win.offsetLeft;
-      dy = e.clientY - win.offsetTop;
+      if (isMobile()) {
+        const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(win.style.transform || "");
+        startTx = m ? parseFloat(m[1]) : 0;
+        startTy = m ? parseFloat(m[2]) : 0;
+        dx = e.clientX;
+        dy = e.clientY;
+      } else {
+        dx = e.clientX - win.offsetLeft;
+        dy = e.clientY - win.offsetTop;
+      }
       bar.setPointerCapture(e.pointerId);
     });
     bar.addEventListener("pointermove", e => {
       if (!dragging) return;
-      const left = Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dx));
-      const top = Math.max(0, Math.min(window.innerHeight - 70, e.clientY - dy));
-      win.style.left = left + "px";
-      win.style.top = top + "px";
+      if (isMobile()) {
+        let tx = startTx + (e.clientX - dx);
+        let ty = startTy + (e.clientY - dy);
+        // 近全屏窗口：至少保留 120px 标题栏可见，避免拖出屏幕后找不回来
+        tx = Math.max(0, Math.min(window.innerWidth - 120, tx));
+        ty = Math.max(0, Math.min(window.innerHeight - 100, ty));
+        win.style.transform = `translate(${tx}px, ${ty}px)`;
+      } else {
+        const left = Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dx));
+        const top = Math.max(0, Math.min(window.innerHeight - 70, e.clientY - dy));
+        win.style.left = left + "px";
+        win.style.top = top + "px";
+      }
     });
     bar.addEventListener("pointerup", () => { dragging = false; });
   }
@@ -643,6 +674,27 @@
   });
   document.addEventListener("click", e => {
     if (!startMenu.contains(e.target) && e.target !== startBtn) startMenu.classList.remove("open");
+  });
+
+  /* 开始菜单：打开对应窗口，占位项弹提示 */
+  startMenu.querySelectorAll(".start-link").forEach(link => {
+    link.addEventListener("click", () => {
+      startMenu.classList.remove("open");
+      const w = link.dataset.window;
+      if (w) {
+        const win = document.getElementById("win-" + w);
+        if (win) {
+          win.style.display = "flex";
+          const task = document.querySelector(`.task-item[data-window="${win.id}"]`);
+          if (task) task.style.display = "flex";
+          activate(win);
+          play("open");
+        }
+      } else {
+        showDialog("apply");
+        dialogText.textContent = `「${link.dataset.placeholder}」是演示占位，未连接真实应用。`;
+      }
+    });
   });
 
   /* ========== 时钟 ========== */
